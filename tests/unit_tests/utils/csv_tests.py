@@ -1009,6 +1009,27 @@ def test_chart_data_to_dataframe_hierarchical_temporal_columns() -> None:
     assert df[("Employee Info", "hire_date")].iloc[0] == pd.Timestamp("2024-01-01")
 
 
+def test_chart_data_to_dataframe_uses_colnames_order_for_records() -> None:
+    """JSON object order should not determine which field is cast as a date."""
+    payload = json.dumps(
+        {
+            "result": [
+                {
+                    "data": [{"amount": 7, "created": "2024-01-01"}],
+                    "colnames": ["created", "amount"],
+                    "coltypes": [GenericDataType.TEMPORAL, GenericDataType.NUMERIC],
+                }
+            ]
+        }
+    ).encode("utf-8")
+
+    df = chart_data_to_dataframe(payload)
+    assert df is not None
+    assert df.columns.tolist() == [("created",), ("amount",)]
+    assert df[("created",)].iloc[0] == pd.Timestamp("2024-01-01")
+    assert df[("amount",)].iloc[0] == 7
+
+
 def test_chart_data_to_dataframe_missing_indexnames() -> None:
     """Missing or empty indexnames does not raise KeyError and keeps default index."""
     payload = json.dumps(

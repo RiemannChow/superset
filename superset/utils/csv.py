@@ -309,6 +309,16 @@ def chart_data_to_dataframe(content: bytes | None) -> pd.DataFrame | None:
         return None
 
     if colnames := query_result.get("colnames", []):
+        # JSON keys may arrive out of order. Duplicate and hierarchical labels
+        # still rely on positional mapping.
+        if (
+            df.columns.tolist() != colnames
+            and all(isinstance(name, str) for name in colnames)
+            and len(set(colnames)) == len(colnames)
+            and set(colnames) == set(df.columns)
+        ):
+            df = df.reindex(columns=colnames)
+
         df.columns = pd.MultiIndex.from_tuples(
             tuple(colname) if isinstance(colname, (list, tuple)) else (colname,)
             for colname in colnames
