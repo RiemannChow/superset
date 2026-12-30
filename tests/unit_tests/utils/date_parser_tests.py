@@ -1409,6 +1409,18 @@ def test_legacy_bounds_without_time_range() -> None:
     )
 
 
+@pytest.mark.parametrize(
+    "time_range",
+    [
+        "DATETIME('2024-01-01') + 1 day : 2024-02-01",
+        "2024-01-01 : DATEADD(DATETIME('2024-01-01'), 1, month))",
+    ],
+)
+def test_get_since_until_rejects_partial_expressions(time_range: str) -> None:
+    with pytest.raises(TimeRangeParseFailError):
+        get_since_until(time_range)
+
+
 def test_datetime_eval_rejects_deeply_nested_expressions() -> None:
     """
     The expression grammar recurses once per nesting level, so a pathological

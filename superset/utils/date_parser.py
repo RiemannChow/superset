@@ -1412,13 +1412,14 @@ def datetime_parser() -> ParseResults:  # pylint: disable=too-many-locals
         + rparen
     ).set_parse_action(EvalDateDiffFunc)
 
-    return date_expr | datediff_func
+    return (date_expr | datediff_func) + ppOptional(comma)
 
 
 def datetime_eval(datetime_expression: str | None = None) -> datetime | None:
     if datetime_expression:
         try:
-            return datetime_parser().parse_string(datetime_expression)[0].eval()
+            parsed = datetime_parser().parse_string(datetime_expression, parse_all=True)
+            return parsed[0].eval()
         except ParseException as ex:
             raise ValueError(ex) from ex
         except OverflowError as ex:
